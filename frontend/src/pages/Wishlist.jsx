@@ -1,0 +1,15 @@
+import { useEffect, useState } from 'react';
+import { api } from '../api';
+import { BRANCHES, SEMESTERS } from '../constants';
+import { EmptyState, Notice, PageHeading, Spinner } from '../components/UI';
+
+export default function Wishlist() {
+  const [items, setItems] = useState(null); const [form, setForm] = useState({ keyword: '', branch: '', semester: '' }); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
+  const load = () => api('/wishlist').then((data) => setItems(data.data)).catch((err) => setError(err.message));
+  useEffect(() => { load(); }, []);
+  const add = async (event) => { event.preventDefault(); setBusy(true); setError(''); try { await api('/wishlist', { method: 'POST', body: { ...form, semester: form.semester ? Number(form.semester) : undefined } }); setForm({ keyword: '', branch: '', semester: '' }); load(); } catch (err) { setError(err.message); } finally { setBusy(false); } };
+  const remove = async (id) => { try { await api(`/wishlist/${id}`, { method: 'DELETE' }); load(); } catch (err) { setError(err.message); } };
+  return <><PageHeading eyebrow="KEEP AN EYE OUT" title="Books you’re after." /><div className="wishlist-layout"><form className="wishlist-form" onSubmit={add}><span className="eyebrow">ADD A WANTED TITLE</span><h2>We’ll keep watch.</h2><p>When somebody lists a matching book, you’ll get an alert here.</p><Notice error={error} /><label>Title or keyword<input required minLength={2} maxLength={80} value={form.keyword} onChange={(e) => setForm({ ...form, keyword: e.target.value })} placeholder="e.g. Database Systems" /></label><label>Branch <span className="optional">optional</span><select value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value })}><option value="">Any branch</option>{BRANCHES.map((x) => <option key={x}>{x}</option>)}</select></label><label>Semester <span className="optional">optional</span><select value={form.semester} onChange={(e) => setForm({ ...form, semester: e.target.value })}><option value="">Any semester</option>{SEMESTERS.map((x) => <option key={x}>{x}</option>)}</select></label><button disabled={busy} className="button button-full">{busy ? 'Saving…' : 'Save to wishlist ↗'}</button></form>
+      <div className="wishlist-items"><div className="subheading"><span className="eyebrow">YOUR WATCHLIST</span><span>{items?.length ?? '—'} / 20 saved</span></div>{items === null ? <div className="center-loader"><Spinner /></div> : items.length === 0 ? <EmptyState title="Nothing on your list yet" icon="⌕">Save the titles you’re looking for and let the right book find its way to you.</EmptyState> : <div className="wanted-list">{items.map((item) => <div className="wanted-row" key={item._id}><span className="wanted-icon">⌕</span><div><b>{item.keyword}</b><small>{[item.branch, item.semester && `Semester ${item.semester}`].filter(Boolean).join(' · ') || 'All branches and semesters'}</small></div><button aria-label={`Remove ${item.keyword}`} onClick={() => remove(item._id)}>×</button></div>)}</div>}</div>
+    </div></>;
+}

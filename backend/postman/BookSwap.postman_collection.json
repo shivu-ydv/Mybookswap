@@ -1,0 +1,25 @@
+{
+  "info": { "name": "BookSwap API — Topic 22", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json", "description": "Run against the local API. Register or sign in first; auth scripts save the access token." },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:5000/api" }, { "key": "token", "value": "" }, { "key": "bookId", "value": "" }, { "key": "requestId", "value": "" }],
+  "item": [
+    { "name": "Auth", "item": [
+      { "name": "Register student", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Aman Verma\",\n  \"email\": \"aman@example.com\",\n  \"password\": \"Password123\",\n  \"branch\": \"CSE\",\n  \"semester\": 3\n}" }, "url": "{{baseUrl}}/auth/register" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('token', pm.response.json().accessToken);"] } }] },
+      { "name": "Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"aman@example.com\",\n  \"password\": \"Password123\"\n}" }, "url": "{{baseUrl}}/auth/login" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().accessToken);"] } }] },
+      { "name": "My profile", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/auth/me" } }
+    ] },
+    { "name": "Books", "item": [
+      { "name": "Browse CSE semester 3", "request": { "method": "GET", "url": "{{baseUrl}}/books?branch=CSE&semester=3&page=1&limit=12" } },
+      { "name": "Books for my semester", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/books/semester" } },
+      { "name": "Create a listing", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Database System Concepts\",\n  \"author\": \"Abraham Silberschatz\",\n  \"subject\": \"Databases\",\n  \"branch\": \"CSE\",\n  \"semester\": 3,\n  \"condition\": \"Good\",\n  \"listingType\": \"sell\",\n  \"price\": 280\n}" }, "url": "{{baseUrl}}/books" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('bookId', pm.response.json().data._id);"] } }] }
+    ] },
+    { "name": "Wishlist", "item": [
+      { "name": "Add wanted title", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"keyword\": \"database\",\n  \"branch\": \"CSE\",\n  \"semester\": 3\n}" }, "url": "{{baseUrl}}/wishlist" } },
+      { "name": "View alerts", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/alerts" } }
+    ] },
+    { "name": "Requests", "item": [
+      { "name": "Request a book", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"bookId\": \"{{bookId}}\",\n  \"message\": \"I need this for the coming semester.\"\n}" }, "url": "{{baseUrl}}/requests" }, "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('requestId', pm.response.json().data._id);"] } }] },
+      { "name": "Sent requests", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/requests/sent" } }
+    ] },
+    { "name": "Admin (admin token required)", "item": [{ "name": "Marketplace stats", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/stats" } }] }
+  ]
+}

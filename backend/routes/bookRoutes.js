@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const controller = require('../controllers/bookController');
+const { protect } = require('../middleware/auth');
+router.get('/', controller.list);
+router.get('/semester', protect, controller.forSemester);
+router.get('/mine', protect, controller.mine);
+router.get('/:id', controller.getOne);
+router.post('/', protect, controller.create);
+router.patch('/:id', protect, controller.update);
+router.patch('/:id/sold', protect, controller.markSold);
+router.patch('/:id/relist', protect, controller.relist);
+router.delete('/:id', protect, controller.remove);
+module.exports = router;
